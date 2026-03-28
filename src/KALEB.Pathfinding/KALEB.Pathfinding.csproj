@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Planning\PushConversion.cs"/>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="6.0.7" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KALEB.Contracts\KALEB.Contracts.csproj" />
+    <ProjectReference Include="..\KALEB.ImageProcessor\KALEB.ImageProcessor.csproj" />
+    <ProjectReference Include="..\KALEB.Workspace\KALEB.Workspace.csproj" />
+  </ItemGroup>
+</Project>

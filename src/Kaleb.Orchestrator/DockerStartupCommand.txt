@@ -1,0 +1,23 @@
+﻿PS C:\Users\jakope> docker rm -f ursim 2>$null
+ursim
+docker run --rm -it `
+-p 5900:5900 `
+-p 6080:6080 `
+-p 29999:29999 `
+-p 30001:30001 `
+-p 30002:30002 `
+-p 30003:30003 `
+-p 30004:30004 `
+-e ROBOT_MODEL=UR20 `
+-v "$env:USERPROFILE\.ursim\urcaps:/urcaps" `
+-v "$env:USERPROFILE\.ursim\programs:/ursim/programs" `
+--name ursim universalrobots/ursim_e-series
+Universal Robots simulator for e-Series:5.23.0
+
+
+
+Standard Values for Base frame (Same frame):
+
+"SlipToBase": [ 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 ]
+
+Ack IP Address for UrSim: 192.168.65.254

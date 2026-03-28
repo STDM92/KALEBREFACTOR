@@ -1,0 +1,9 @@
+﻿{
+  "UiLog": {
+    "MaxUiLogCnt": 1000,
+    "DaysInfoLog": 2,
+    "DaysLog": 5,
+    "AvailableLevels": ["Debug","Info", "Warn", "Error", "Fatal"],
+    "ActiveLevels": ["Debug","Info", "Warn", "Error", "Fatal"]
+  }
+}

@@ -1,0 +1,826 @@
+<Window x:Class="KALEB.UI.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loggingViews="clr-namespace:Rosendahl.Logging.Ui;assembly=Rosendahl.Logging"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:templates="clr-namespace:RosendahlNextrom.WPF.Themes.Templates;assembly=RosendahlNextrom.WPF.Themes"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:KALEB.UI.Wpf"
+        mc:Ignorable="d"
+        Title="K-ALE-B"
+        MinHeight="300" Height="922" MinWidth="300" Width="1408">
+  <Window.Resources>
+    <ResourceDictionary>
+      <d:ResourceDictionary.MergedDictionaries>
+        <!-- Design-Time only -->
+        <ResourceDictionary
+          Source="pack://application:,,,/RosendahlNextrom.WPF.Themes;component/Themes/LightRosendahlTheme.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/RosendahlNextrom.WPF.Themes;component/Base/Logos.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/RosendahlNextrom.WPF.Themes;component/Base/Styles.xaml" />
+      </d:ResourceDictionary.MergedDictionaries>
+      <conv:SubstractConverter x:Key="SubtractConverter" />
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid Background="{DynamicResource BackgroundBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <templates:PageLayoutDown Grid.Row="0" Grid.Column="0"
+                              LogoVariant="BmRgb"
+                              LogoWidth="80"
+                              LogoMargin="10">
+      <templates:PageLayoutDown.HeaderLeft>
+
+        <TextBlock Text="K-ALE-B"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Center"
+                   Style="{StaticResource Header}"
+                   Margin="0,-5,0,0" />
+
+      </templates:PageLayoutDown.HeaderLeft>
+      <templates:PageLayoutDown.HeaderRight>
+        <Grid HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch"
+              Margin="10 ,0,10,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="2"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      Orientation="Horizontal"
+                      Margin="10,0,10,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="Zoom (" />
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding Zoom, StringFormat=F2}"
+                       Margin="0,0,5,0" />
+            <TextBlock VerticalAlignment="Center"
+                       Text="):"
+                       Margin="0,0,5,0" />
+          <Slider Minimum="0.1"
+                  Maximum="2.0"
+                  Value="{Binding Zoom}" VerticalAlignment="Center"
+                  Width="160"
+                  Margin="0,0,0,0" />
+          </StackPanel>
+        <StackPanel Grid.Column="0"
+                    Orientation="Horizontal">
+
+          <Button HorizontalAlignment="Left"
+                  Width="150"
+                  Content="Wizard"
+                  Click="BtnWizard_Click"
+                  Margin="0,0,10,0"/>
+
+          <Button HorizontalAlignment="Left"
+                  Width="150"
+                  Content="Settings"
+                  Click="BtnSettings_Click"
+                  Margin="0,0,10,0"/>
+        <Button Grid.Column="0"
+                HorizontalAlignment="Left"
+                Width="150"
+                Content="Stack Information"
+                Command="{Binding OpenStackInfoDialogCommand}"
+                Margin="0,0,10,0"/>
+        </StackPanel>
+        </Grid>
+      </templates:PageLayoutDown.HeaderRight>
+    </templates:PageLayoutDown>
+
+    <ScrollViewer x:Name="OuterSv"
+                  Grid.Row="2" Grid.Column="0"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="240" />
+          <ColumnDefinition Width="240" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border x:Name="ProxyBorderStates"
+                Grid.Row="0"  Grid.ColumnSpan="3"
+                Grid.Column="0" Grid.RowSpan="3" />
+        <!-- PLC Com -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                Grid.Column="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Style="{StaticResource BorderTile}">
+          <StackPanel>
+              <TextBlock HorizontalAlignment="Left"
+                         VerticalAlignment="Center"
+                         Margin="0,-6,0,5"
+                         Text="PLC" Style="{DynamicResource Sub2Header}" />
+
+              <Button HorizontalAlignment="Stretch"
+                      Content="Connect"
+                      Margin="0,0,0,5"
+                      Command="{Binding StartPlcComCommand}"
+                      Visibility="{Binding PlcState.Connect, Converter={StaticResource InvertedBoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" />
+              <Button HorizontalAlignment="Stretch"
+                      Content="Disconnect"
+                      Margin="0,0,0,5"
+                      Command="{Binding StopPlcComCommand}"
+                      Visibility="{Binding PlcState.Connect, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged, FallbackValue=Collapsed}" />
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,5">
+              <TextBlock Text="{Binding PlcConfig.IpV4, UpdateSourceTrigger=PropertyChanged, FallbackValue=IPv4}" />
+              <TextBlock Text=":" />
+              <TextBlock Text="{Binding PlcConfig.Port, UpdateSourceTrigger=PropertyChanged, FallbackValue=Port}" />
+            </StackPanel>
+
+            <templates:StateIndicator Content="Connected"
+                                      State="{Binding PlcState.IsConnected, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+            <templates:StateIndicator Content="Live Tick"
+                                      OnBrush="{DynamicResource ErrorBrush}"
+                                      OffBrush="{DynamicResource OnBrush}"
+                                      State="{Binding PlcState.ErrorLiveTick, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5"
+                                      Visibility="{Binding PlcState.IsConnected, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" />
+            <templates:StateIndicator Content="Live Tick"
+                                      State="Off"
+                                      Margin="0,0,0,5"
+                                      Visibility="{Binding PlcState.IsConnected, Converter={StaticResource InvertedBoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" />
+            <templates:StateIndicator Content="Off"
+                                      State="Off"
+                                      Margin="0,0,0,5">
+              <templates:StateIndicator.Style>
+                <Style TargetType="templates:StateIndicator"
+                       BasedOn="{StaticResource {x:Type templates:StateIndicator}}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding PlcReceiveData.Automatic, UpdateSourceTrigger=PropertyChanged}"
+                                 Value="True">
+                      <Setter Property="State" Value="Auto" />
+                      <Setter Property="Content" Value="Automatic" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PlcReceiveData.Manual, UpdateSourceTrigger=PropertyChanged}"
+                                 Value="True">
+                      <Setter Property="State" Value="Man" />
+                      <Setter Property="Content" Value="Manual" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </templates:StateIndicator.Style>
+            </templates:StateIndicator>
+            <templates:StateIndicator Content="E-Stop"
+                                      OffBrush="{DynamicResource ErrorBrush}"
+                                      State="{Binding PlcReceiveData.EStopOk, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+            <templates:StateIndicator Content="Enable Transfer"
+                                      State="{Binding PlcReceiveData.EnTransfer, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,0" />
+
+            <!--test send-->
+            <!--<ToggleButton IsChecked="{Binding PlcSendData.STO_Present}" Content="STO" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.Automatic}" Content="Automatic" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.Manual}" Content="Manual" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.TransferActive}" Content="TransferActive" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.SheetEmpty}" Content="SheetEmpty" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.ErrGeneral}" Content="ErrGeneral" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.ErrTransferBlocked}" Content="ErrTransferBlocked" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.ErrInvalidState}" Content="ErrInvalidState" />
+                    <ToggleButton IsChecked="{Binding PlcSendData.ErrPalletNotInPos}" Content="ErrPalletNotInPos" />-->
+          </StackPanel>
+        </Border>
+
+        <!-- Camera Com -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                Grid.Column="1"
+                VerticalAlignment="Stretch"
+                HorizontalAlignment="Stretch"
+                Style="{StaticResource BorderTile}">
+
+          <StackPanel>
+              <TextBlock HorizontalAlignment="Left"
+                         VerticalAlignment="Center"
+                         Margin="0,-6,0,5"
+                         Text="Camera" Style="{DynamicResource Sub2Header}" />
+              <Button HorizontalAlignment="Stretch"
+                      Content="Connect"
+                      Margin="0,0,0,5"
+                      Command="{Binding StartCameraComCommand}"
+                      Visibility="{Binding RelisteCameraState.Connect, Converter={StaticResource InvertedBoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}" />
+              <Button HorizontalAlignment="Stretch"
+                      Content="Disconnect"
+                      Margin="0,0,0,5"
+                      Command="{Binding StopCameraComCommand}"
+                      Visibility="{Binding RelisteCameraState.Connect, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged, FallbackValue=Collapsed}" />
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,5">
+              <TextBlock
+                Text="{Binding CameraConfig.IpAddress, UpdateSourceTrigger=PropertyChanged, FallbackValue=IPAddress}" />
+              <TextBlock Text=":" />
+              <TextBlock
+                Text="{Binding CameraConfig.TerminalPort, UpdateSourceTrigger=PropertyChanged, FallbackValue=TPort}" />
+              <TextBlock Text="&amp;" />
+              <TextBlock
+                Text="{Binding CameraConfig.DatalinkPort, UpdateSourceTrigger=PropertyChanged, FallbackValue=DPort}" />
+            </StackPanel>
+            <Grid HorizontalAlignment="Stretch"
+                  Margin="0,0,0,5">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0"
+                         Text="Prg. Number: "
+                         VerticalAlignment="Center"
+                         Margin="0,0,4,0"/>
+              <TextBox Grid.Column="1" HorizontalAlignment="Stretch"
+                       Text="{Binding RelisteCameraState.ActiveProgramNumber, UpdateSourceTrigger=PropertyChanged, FallbackValue=xxxxx}" />
+            </Grid>
+              <Grid HorizontalAlignment="Stretch"
+                    Margin="0,0,0,5">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0"
+                         Margin="0,0,7,0"
+                         Text="Prg. Name: "
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Center" />
+              <TextBox Grid.Column="1"
+                       Margin="0,0,0,0"
+                       HorizontalAlignment="Stretch"
+                       Text="{Binding RelisteCameraState.ActiveProgramName, UpdateSourceTrigger=PropertyChanged, FallbackValue=xxxxx}" />
+            </Grid>
+            <templates:StateIndicator Content="Connected"
+                                      State="{Binding RelisteCameraState.IsConnected, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+            <templates:StateIndicator Content="Camera On"
+                                      State="{Binding RelisteCameraState.CameraOn, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+
+            <Button HorizontalAlignment="Stretch"
+                    Content="Calibrate"
+                    Margin="0,0,0,5"
+                    Command="{Binding CalibrateCameraCommand}"
+                    Visibility="{Binding RelisteCameraState.CalibrationActive, Converter={StaticResource InvertedBoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}"/>
+
+              <templates:StateIndicator Content="Calibration Active"
+                                        State="On"
+                                        Margin="0,0,0,5"
+                                        Visibility="{Binding RelisteCameraState.CalibrationActive, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <!--<templates:StateIndicator Content="Inspection Running"
+                                      State="{Binding RelisteCameraState.InspectionRunning, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,0" />-->
+          </StackPanel>
+        </Border>
+
+        <!-- Roboter State -->
+        <Border Grid.Row="2" Grid.RowSpan="2"
+                Grid.Column="0"
+                VerticalAlignment="Stretch"
+                HorizontalAlignment="Stretch"
+                Style="{StaticResource BorderTile}">
+          <StackPanel>
+            <TextBlock Text="Robot Status"
+                       Style="{DynamicResource Sub2Header}"
+                       Margin="0,-6,0,5" />
+            <!-- Connected -->
+            <templates:StateIndicator Content="Connected"
+                                      State="{Binding IsConnectedRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+            <!-- Enabled -->
+            <templates:StateIndicator Content="Enabled"
+                                      State="{Binding IsEnabledRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+
+            <!-- Ready -->
+            <templates:StateIndicator Content="Power On"
+                                      State="{Binding IsOnRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,0,0,5" />
+            <!-- Moving -->
+            <templates:StateIndicator Content="E-Stop"
+                                      State="{Binding IsEstopRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      OffBrush="{DynamicResource OnBrush}"
+                                      OnBrush="{DynamicResource ErrorBrush}"
+                                      Margin="0,0,0,5" />
+            <!-- No Error (green when HasError == false) -->
+            <templates:StateIndicator Content="Protective Stop"
+                                      State="{Binding IsPstopRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      OffBrush="{DynamicResource OnBrush}"
+                                      OnBrush="{DynamicResource ErrorBrush}"
+                                      Margin="0,0,0,5" />
+
+            <!-- No Error (green when HasError == false) -->
+            <templates:StateIndicator Content="Fault"
+                                      State="{Binding HasErrorRobot, UpdateSourceTrigger=PropertyChanged}"
+                                      OnBrush="{DynamicResource ErrorBrush}"
+                                      Margin="0,0,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Grid.RowSpan="2"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Style="{StaticResource BorderTile}">
+          <StackPanel Orientation="Vertical">
+            <TextBlock Text="Robot Functions"
+                       Style="{DynamicResource Sub2Header}"
+                       Margin="0,-6,0,5" />
+            <Button x:Name="BtnDisconnect" Content="Disconnect"
+                    Margin="0,0,0,5"
+                    Click="BtnDisconnect_Click"
+                    HorizontalAlignment="Stretch"
+                    Visibility="{Binding IsConnectedRobot, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged, FallbackValue=Collapsed}"
+                    IsEnabled="{Binding CanDisconnectRobot, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button x:Name="BtnConnect"
+                    Content="Connect"
+                    Margin="0,0,0,5" Click="BtnConnect_Click"
+                    HorizontalAlignment="Stretch"
+                    Visibility="{Binding IsConnectedRobot, Converter={StaticResource InvertedBoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}"
+                    IsEnabled="{Binding CanConnectRobot, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="5,0,0,5">
+              <TextBlock
+                Text="{Binding UrCom.RobotIp, UpdateSourceTrigger=PropertyChanged, FallbackValue=IPAddress}" />
+            </StackPanel>
+
+
+            <Button x:Name="BtnAutoUnload"
+                    Content="Demo Unload"
+                    Margin="0,0,0,5"
+                    Click="BtnAutoUnload_Click"
+                    HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding CanAutoUnload, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button x:Name="BtnStop" Content="Stop"
+                    Margin="0,0,0,5"
+                    Click="BtnStop_Click"
+                    HorizontalAlignment="Stretch"
+                    Visibility="{Binding _processRunning, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}"
+                    IsEnabled="{Binding CanStopRobot, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button x:Name="BtnReset"
+                    Content="Load Workspace"
+                    Margin="0,0,0,5"
+                    Click="BtnLoadWorkspace_Click"
+                    HorizontalAlignment="Stretch"
+                    Visibility="{Binding _processRunning, Converter={StaticResource BoolToVisibilityConverter}, UpdateSourceTrigger=PropertyChanged}"
+                    IsEnabled="{Binding CanLoadWorkspace, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button x:Name="BtnHome"
+                    Content="Home Robot"
+                    Margin="0,0,0,5"
+                    Click="BtnHome_Click"
+                    HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding CanHomeRobot, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button x:Name="BtnManualUnload"
+                    Content="Manual Unload"
+                    Margin="0,0,0,5"
+                    Click="BtnManualUnload_Click"
+                    HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding CanManualUnload, UpdateSourceTrigger=PropertyChanged}"/>
+
+          </StackPanel>
+        </Border>
+          <Border Grid.Row="0"
+                  Grid.Column="2"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  Style="{StaticResource BorderTile}">
+            <StackPanel>
+              <TextBlock Text="Move End Pose:"
+                         Margin="0,-6,0,5"
+                         Style="{StaticResource Sub2Header}" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Column="0" Grid.Row="0"
+                           Text="X:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="0"
+                         Text="{Binding EndPose.X, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="0" Grid.Row="1"
+                           Text="Y:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="1"
+                         Text="{Binding EndPose.Y, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="0" Grid.Row="2"
+                           Text="Z:" VerticalAlignment="Center"
+                           Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Grid.Row="2"
+                         Text="{Binding EndPose.Z, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="0" Text="Rx:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="0"
+                         Text="{Binding EndPose.Rx, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="1" Text="Ry:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="1"
+                         Text="{Binding EndPose.Ry, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="2" Text="Rz:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,0" />
+                <TextBox Grid.Column="3" Grid.Row="2"
+                         Text="{Binding EndPose.Rz, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="1"
+                  Grid.Column="2"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  Style="{StaticResource BorderTile}">
+            <StackPanel>
+              <TextBlock Text="TCP Pose Base:"
+                         Margin="0,-6,0,3"
+                         Style="{StaticResource Sub2Header}" />
+              <Grid Margin="0,0,0,-3">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Column="0" Grid.Row="0"
+                           Text="X:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="0"
+                         Text="{Binding TcpBasePose.X, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="0" Grid.Row="1"
+                           Text="Y:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="1"
+                         Text="{Binding TcpBasePose.Y, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="0" Grid.Row="2"
+                           Text="Z:" VerticalAlignment="Center"
+                           Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Grid.Row="2"
+                         Text="{Binding TcpBasePose.Z, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="0" Text="Rx:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="0"
+                         Text="{Binding TcpBasePose.Rx, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="1" Text="Ry:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="1"
+                         Text="{Binding TcpBasePose.Ry, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="2" Text="Rz:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,0" />
+                <TextBox Grid.Column="3" Grid.Row="2"
+                         Text="{Binding TcpBasePose.Rz, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="2"
+                  Grid.Column="2"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  Style="{StaticResource BorderTile}">
+            <StackPanel>
+              <TextBlock Text="TCP Pose Slipsheet:"
+                         Margin="0,-6,0,5"
+                         Style="{StaticResource Sub2Header}" />
+              <Grid Margin="0,0,0,-3">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Column="0" Grid.Row="0"
+                           Text="X:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="0"
+                         Text="{Binding TcpSlipPose.X, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"
+                         Margin="0,0,0,5" />
+
+                <TextBlock Grid.Column="0" Grid.Row="1"
+                           Text="Y:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="1"
+                         Text="{Binding TcpSlipPose.Y, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"
+                         Margin="0,0,0,5" />
+
+                <TextBlock Grid.Column="0" Grid.Row="2"
+                           Text="Z:" VerticalAlignment="Center"
+                           Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Grid.Row="2"
+                         Text="{Binding TcpSlipPose.Z, StringFormat={}{0:F1} mm, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right" />
+
+                <TextBlock Grid.Column="2" Grid.Row="0" Text="Rx:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="0"
+                         Text="{Binding TcpSlipPose.Rx, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="1" Text="Ry:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="1"
+                         Text="{Binding TcpSlipPose.Ry, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="2" Text="Rz:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,0" />
+                <TextBox Grid.Column="3" Grid.Row="2"
+                         Text="{Binding TcpSlipPose.Rz, StringFormat={}{0:F3} r, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+        <Border Grid.Row="3"
+                  Grid.Column="2"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  Style="{StaticResource BorderTile}">
+            <StackPanel>
+              <TextBlock Text="3D TCP Force:"
+                         Margin="0,-6,0,5"
+                         Style="{StaticResource Sub2Header}" />
+              <Grid Margin="0,0,0,-3">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="110" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Column="0" Grid.Row="0"
+                           Text="X:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="0"
+                         Text="{Binding TcpSlipForce.X, StringFormat={}{0:F1} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"
+                         Margin="0,0,0,5" />
+
+                <TextBlock Grid.Column="0" Grid.Row="1"
+                           Text="Y:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,4,5" />
+                <TextBox Grid.Column="1" Grid.Row="1"
+                         Text="{Binding TcpSlipForce.Y, StringFormat={}{0:F1} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"
+                         Margin="0,0,0,5" />
+
+                <TextBlock Grid.Column="0" Grid.Row="2"
+                           Text="Z:" VerticalAlignment="Center"
+                           Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Grid.Row="2"
+                         Text="{Binding TcpSlipForce.Z, StringFormat={}{0:F1} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right" />
+
+                <TextBlock Grid.Column="2" Grid.Row="0" Text="Rx:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="0"
+                         Text="{Binding TcpSlipForce.Rx, StringFormat={}{0:F3} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="1" Text="Ry:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,5" />
+                <TextBox Grid.Column="3" Grid.Row="1"
+                         Text="{Binding TcpSlipForce.Ry, StringFormat={}{0:F3} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         Margin="0,0,0,5"
+                         HorizontalContentAlignment="Right"/>
+
+                <TextBlock Grid.Column="2" Grid.Row="2" Text="Rz:"
+                           VerticalAlignment="Center"
+                           Margin="10,0,4,0" />
+                <TextBox Grid.Column="3" Grid.Row="2"
+                         Text="{Binding TcpSlipForce.Rz, StringFormat={}{0:F3} N, UpdateSourceTrigger=PropertyChanged}"
+                         HorizontalAlignment="Stretch"
+                         HorizontalContentAlignment="Right"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+        <!-- Drawing surface -->
+        <Border Grid.Row="0"
+                Grid.RowSpan="5"
+                Grid.Column="3"
+                Style="{StaticResource BorderTile}"
+                Margin="10,10,10,0"
+                Padding="10"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Left"
+                MinWidth="400"
+                MinHeight="400" >
+          <Border.MaxHeight>
+            <MultiBinding Converter="{StaticResource SubtractConverter}">
+              <Binding ElementName="OuterSv" Path="ViewportHeight"/>
+              <Binding RelativeSource="{RelativeSource Self}" Path="Margin.Top"/>
+              <Binding RelativeSource="{RelativeSource Self}" Path="Margin.Bottom"/>
+            </MultiBinding>
+          </Border.MaxHeight>
+
+          <Border.MaxWidth>
+            <MultiBinding Converter="{StaticResource SubtractConverter}">
+              <Binding ElementName="OuterSv" Path="ViewportWidth"/>
+              <Binding ElementName="ProxyBorderStates" Path="ActualWidth"/>
+              <Binding RelativeSource="{RelativeSource Self}" Path="Margin.Left"/>
+              <Binding RelativeSource="{RelativeSource Self}" Path="Margin.Right"/>
+            </MultiBinding>
+          </Border.MaxWidth>
+
+          <!-- Wrap both canvases so they scale/scroll together -->
+            <!--<Grid>
+              <Grid.RenderTransform>
+                ~1~ keep the same x:Name so your SldZoom handler still works @1@
+                <ScaleTransform x:Name="ZoomTransform"
+                                ScaleX="{Binding Zoom, UpdateSourceTrigger=PropertyChanged}"
+                                ScaleY="{Binding Zoom, UpdateSourceTrigger=PropertyChanged}" />
+              </Grid.RenderTransform>-->
+              <Border Style="{StaticResource BorderTile}"
+                                      Background="{DynamicResource BackgroundBrush}"
+                                      VerticalAlignment="Stretch"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="0"
+                                      Padding="5">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Margin="0">
+
+                <Grid>
+                  <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="ZoomTransform"
+                                    ScaleX="{Binding Zoom, UpdateSourceTrigger=PropertyChanged}"
+                                    ScaleY="{Binding Zoom, UpdateSourceTrigger=PropertyChanged}" />
+                  </Grid.LayoutTransform>
+
+              <!-- Base grid/cells --><!--
+              <Canvas x:Name="CanvasGrid"
+                      Background="Transparent"
+                      MouseLeftButtonDown="Grid_MouseLeftButtonDown" >-->
+                <Canvas x:Name="CanvasGrid"
+                        Background="Transparent" >
+                <Canvas.RenderTransform>
+                  <ScaleTransform ScaleX="1" ScaleY="1" />
+                </Canvas.RenderTransform>
+                <Canvas.RenderTransformOrigin>
+                  <Point X="0.5" Y="0.5" />
+                </Canvas.RenderTransformOrigin>
+              </Canvas>
+
+              <!-- Overlay for orange frame (pure UI; ignores mouse) -->
+              <Canvas x:Name="OverlayCanvas"
+                      IsHitTestVisible="False"
+                      Background="Transparent">
+                <Canvas.RenderTransform>
+                  <ScaleTransform ScaleX="1" ScaleY="1" />
+                </Canvas.RenderTransform>
+                <Canvas.RenderTransformOrigin>
+                  <Point X="0.5" Y="0.5" />
+                </Canvas.RenderTransformOrigin>
+                <Canvas.Resources>
+                  <!-- optional: make sure it renders on top -->
+                  <Style TargetType="Canvas">
+                    <Setter Property="Panel.ZIndex" Value="1" />
+                  </Style>
+                </Canvas.Resources>
+              </Canvas>
+              </Grid>
+          </ScrollViewer>
+          </Border>
+            <!-- </Grid> -->
+        </Border>
+      </Grid>
+    </ScrollViewer>
+    <!-- Alarm list -->
+    <ScrollViewer Grid.Row="3" Grid.Column="0"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+      <!--<Border Height="180"
+              Margin="0,10,0,0"
+              HorizontalAlignment="Stretch"
+              Background="{DynamicResource PanelBackgroundBrush}">-->
+        <loggingViews:LogListView DataContext="{Binding LogListVm}"
+                                  Height="180"
+                                  Margin="0,10,0,0"
+                                  HorizontalAlignment="Stretch" />
+      <!-- </Border> -->
+    </ScrollViewer>
+  </Grid>
+</Window>

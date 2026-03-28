@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KALEB.Contracts\KALEB.Contracts.csproj"/>
+    <ProjectReference Include="..\KALEB.Pathfinding\KALEB.Pathfinding.csproj"/>
+    <ProjectReference Include="..\KALEB.RobotController\KALEB.RobotController.csproj"/>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Archive\CameraSimSession.cs"/>
+    <None Include="Archive\CameraSimSession.cs"/>
+    <Compile Remove="Archive\ICameraSimSession.cs"/>
+    <None Include="Archive\ICameraSimSession.cs"/>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="6.0.7" />
+  </ItemGroup>
+</Project>

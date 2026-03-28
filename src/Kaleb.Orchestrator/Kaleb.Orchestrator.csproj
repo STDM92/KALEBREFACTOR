@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <Nullable>enable</Nullable>
+    <AssemblyVersion>0.4.4</AssemblyVersion>
+    <FileVersion>0.4.4</FileVersion>
+    <InformationalVersion>0.4.4-beta</InformationalVersion>
+    <ApplicationIcon>Icons\Logo_BM_RGB.ico</ApplicationIcon>
+    <Company>Rosendahl Nextrom GmbH</Company>
+    <Product>Pathfinder</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KALEB.Camera-TCP-Communication\KALEB.Camera-TCP-Communication.csproj" />
+    <ProjectReference Include="..\KALEB.Coordinates\KALEB.Coordinates.csproj"/>
+    <ProjectReference Include="..\Rosendahl.Logging\Rosendahl.Logging.csproj" />
+    <ProjectReference Include="..\KALEB.PLC-TCP-Communication\KALEB.PLC-TCP-Communication.csproj" />
+    <ProjectReference Include="..\KALEB.UI.Wpf\KALEB.UI.Wpf.csproj"/>
+    <!-- add other references later (Pathfinding, CameraSim, etc.) -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="RosendahlNextrom.WPF.Themes">
+      <HintPath>..\Assemblies\RosendahlNextrom.WPF.Themes.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+
+   <ItemGroup>
+    <None Update="Configs\appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Configs\appsettings.Development.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Configs\appsettings.Local.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Settings\NLog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Configs\NLog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="6.0.7" />
+  </ItemGroup>
+</Project>

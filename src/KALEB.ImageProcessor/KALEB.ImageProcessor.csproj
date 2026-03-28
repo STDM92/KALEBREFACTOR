@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="NLog" Version="6.0.7" />
+      <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />
+      <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.11.0.20250507" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Kernels\" />
+      <Folder Include="Perception\" />
+      <Folder Include="Helpers\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\KALEB.Contracts\KALEB.Contracts.csproj" />
+      <ProjectReference Include="..\KALEB.PLC-TCP-Communication\KALEB.PLC-TCP-Communication.csproj" />
+      <ProjectReference Include="..\KALEB.Workspace\KALEB.Workspace.csproj" />
+    </ItemGroup>
+
+</Project>
